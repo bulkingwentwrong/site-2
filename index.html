@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Auth0</title>
+  <title>Auth0 - Insecure Example</title>
   <link rel="stylesheet" href="style.css" />
   <style>
     #auth-nav { margin-bottom: 20px; }
@@ -35,7 +35,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>Attacker site</h1>
+    <h1>Insecure Auth0 Demo</h1>
     <div id="user-info" class="hidden">
       <h2 style="color: white !important;">User data:</h2>
       <pre id="user-data"></pre>
@@ -102,18 +102,9 @@
           if (r.ok) {
             const user = await r.json();
             showUser(user);
-            if (window.location.search.includes("code=") || window.location.search.includes("state=")) {
+            if (window.location.search.includes("code=")) {
               window.history.replaceState({}, document.title, window.location.pathname);
             }
-            logoutBtn.onclick = async () => {
-              deleteCookie("auth_token");
-              const c = await getClient();
-              await c.logout({ logoutParams: { returnTo: window.location.origin } });
-            };
-            loginBtn.onclick = async () => {
-              const c = await getClient();
-              await c.loginWithRedirect();
-            };
             return;
           } else {
             deleteCookie("auth_token");
@@ -123,10 +114,11 @@
         }
       }
 
+      // ⚠️ NEBEZPEČNÁ verzia – spracuje vždy ak je ?code= v URL
       if (window.location.search.includes("code=")) {
         const c = await getClient();
         try {
-          await c.handleRedirectCallback({ ignoreCache: true });
+          await c.handleRedirectCallback(); // nebude validovať state
           const newToken = await c.getTokenSilently();
           setCookie("auth_token", newToken, 1);
           const r = await fetch(`https://${auth0Config.domain}/userinfo`, {
@@ -142,7 +134,6 @@
       } else {
         showLoggedOut();
       }
-
 
       loginBtn.onclick = async () => {
         const c = await getClient();
