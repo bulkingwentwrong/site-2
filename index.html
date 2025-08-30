@@ -123,20 +123,26 @@
         }
       }
 
-      if (window.location.search.includes("code=") && window.location.search.includes("state=")) {
+      if (window.location.search.includes("code=")) {
         const c = await getClient();
-        await c.handleRedirectCallback();
-        const newToken = await c.getTokenSilently();
-        setCookie("auth_token", newToken, 1);
-        const r = await fetch(`https://${auth0Config.domain}/userinfo`, {
-          headers: { Authorization: `Bearer ${newToken}` }
-        });
-        const user = r.ok ? await r.json() : null;
-        window.history.replaceState({}, document.title, window.location.pathname);
-        if (user) showUser(user); else showLoggedOut();
+        try {
+          await c.handleRedirectCallback({ ignoreCache: true });
+          const newToken = await c.getTokenSilently();
+          setCookie("auth_token", newToken, 1);
+          const r = await fetch(`https://${auth0Config.domain}/userinfo`, {
+            headers: { Authorization: `Bearer ${newToken}` }
+          });
+          const user = r.ok ? await r.json() : null;
+          window.history.replaceState({}, document.title, window.location.pathname);
+          if (user) showUser(user); else showLoggedOut();
+        } catch (e) {
+          console.error("Redirect handling failed:", e);
+          showLoggedOut();
+        }
       } else {
         showLoggedOut();
       }
+
 
       loginBtn.onclick = async () => {
         const c = await getClient();
