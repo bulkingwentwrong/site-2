@@ -6,18 +6,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/anonymou76/next-netlify.git"
-  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
-  "bugs": {
-    "url": "https://github.com/anonymou76/next-netlify/issues"
-  },
-  "homepage": "https://github.com/anonymou76/next-netlify#readme",
   "dependencies": {
     "@netlify/blobs": "^8.2.0",
     "@netlify/functions": "^3.0.4",
