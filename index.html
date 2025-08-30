@@ -48,16 +48,21 @@
 
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
   <script>
+    // --- cookie helpers ---
     function setCookie(name, value, days) {
-      const d = new Date(); d.setTime(d.getTime() + (days*24*60*60*1000));
+      const d = new Date();
+      d.setTime(d.getTime() + (days*24*60*60*1000));
       document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/`;
     }
     function getCookie(name) {
       const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
       return m ? m[2] : null;
     }
-    function deleteCookie(name) { document.cookie = name + "=; Max-Age=0; path=/"; }
+    function deleteCookie(name) {
+      document.cookie = name + "=; Max-Age=0; path=/";
+    }
 
+    // --- load Netlify config ---
     async function loadConfig() {
       const r = await fetch("/.netlify/functions/config");
       if (!r.ok) throw new Error("Config load failed");
@@ -66,6 +71,7 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       const config = await loadConfig();
+
       const auth0Config = {
         domain: config.AUTH0_DOMAIN,
         clientId: config.AUTH0_CLIENT_ID,
